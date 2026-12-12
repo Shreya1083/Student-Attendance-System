@@ -58,18 +58,15 @@ spec:
               cpu: 100m
               memory: 128Mi
             limits:
-              cpu: 500m
+              cpu: 1000m
               memory: 512Mi
           livenessProbe:
-            exec:
-              command:
-                - mongosh
-                - --quiet
-                - --eval
-                - "db.adminCommand('ping')"
+            tcpSocket:
+              port: 27017
             initialDelaySeconds: 20
-            periodSeconds: 10
+            periodSeconds: 15
             timeoutSeconds: 5
+            failureThreshold: 3
           readinessProbe:
             exec:
               command:
@@ -78,8 +75,9 @@ spec:
                 - --eval
                 - "db.adminCommand('ping')"
             initialDelaySeconds: 10
-            periodSeconds: 5
-            timeoutSeconds: 3
+            periodSeconds: 20
+            timeoutSeconds: 10
+            failureThreshold: 5
       volumes:
         - name: mongodb-storage
           persistentVolumeClaim:
